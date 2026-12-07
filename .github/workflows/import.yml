@@ -1,0 +1,22 @@
+name: Import from Hostinger
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy site from oasiscollective.de
+        run: |
+          wget --mirror --page-requisites --no-host-directories --no-parent -e robots=off https://oasiscollective.de/ || true
+          rm -f robots.txt
+          touch .nojekyll
+          find . -path ./.git -prune -o -type f -print
+      - name: Save to repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Import site from Hostinger"
+          git push
